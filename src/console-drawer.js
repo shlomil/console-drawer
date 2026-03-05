@@ -31,6 +31,8 @@ class ConsoleDrawer {
     this._initialSize = this._parseSize(options.size || '300px');
     this._minSize = typeof options.minSize === 'number' ? options.minSize : 50;
     this._maxSize = options.maxSize || '80%';
+    this._animation = options.animation !== false;
+    this._overlayOpacity = options.overlayOpacity != null ? options.overlayOpacity : 0.9;
     this._currentSize = this._initialSize;
     this._isOpen = false;
     this._listeners = { open: [], close: [], resize: [] };
@@ -44,6 +46,8 @@ class ConsoleDrawer {
       size: this._initialSize,
       minSize: this._minSize,
       maxSize: this._maxSize,
+      animation: this._animation,
+      overlayOpacity: this._overlayOpacity,
     });
 
     // Inject CSS if using inline styles
@@ -67,20 +71,36 @@ class ConsoleDrawer {
     if (this._isOpen) return;
     console.log('[ConsoleDrawer] Opening drawer');
     this._isOpen = true;
-    this._panel.classList.remove('cd-panel--hidden');
 
-    if (this._behave === 'push') {
-      this._splitter.style.display = '';
+    if (this._animation) {
+      // Start at zero size, then animate to target
+      this._panel.classList.remove('cd-panel--hidden');
+      this._panel.classList.add('cd-panel--animating');
+      this._setRawSize(0);
+
+      // Force reflow, then set target size
+      this._panel.offsetHeight;
+      this._setRawSize(this._currentSize);
+
+      const onEnd = () => {
+        this._panel.removeEventListener('transitionend', onEnd);
+        this._panel.classList.remove('cd-panel--animating');
+        // Show splitter only after animation completes
+        this._splitter.style.display = '';
+        if (this._behave === 'overlay') this._updateOverlaySplitterPosition();
+      };
+      this._panel.addEventListener('transitionend', onEnd);
     } else {
+      this._panel.classList.remove('cd-panel--hidden');
       this._splitter.style.display = '';
-      this._updateOverlaySplitterPosition();
+      if (this._behave === 'overlay') this._updateOverlaySplitterPosition();
+      this._updatePanelSize(this._currentSize);
     }
 
     if (this._showToggleButton) {
       this._toggleBtn.classList.add('cd-toggle--hidden');
     }
 
-    this._updatePanelSize(this._currentSize);
     this._emit('open');
   }
 
@@ -88,8 +108,23 @@ class ConsoleDrawer {
     if (!this._isOpen) return;
     console.log('[ConsoleDrawer] Closing drawer');
     this._isOpen = false;
-    this._panel.classList.add('cd-panel--hidden');
-    this._splitter.style.display = 'none';
+
+    if (this._animation) {
+      this._splitter.style.display = 'none';
+      this._panel.classList.add('cd-panel--animating');
+      this._setRawSize(0);
+
+      const onEnd = () => {
+        this._panel.removeEventListener('transitionend', onEnd);
+        this._panel.classList.remove('cd-panel--animating');
+        this._panel.classList.add('cd-panel--hidden');
+        this._splitter.style.display = 'none';
+      };
+      this._panel.addEventListener('transitionend', onEnd);
+    } else {
+      this._panel.classList.add('cd-panel--hidden');
+      this._splitter.style.display = 'none';
+    }
 
     if (this._showToggleButton) {
       this._toggleBtn.classList.remove('cd-toggle--hidden');
@@ -289,6 +324,7 @@ class ConsoleDrawer {
   _buildOverlayLayout() {
     console.log('[ConsoleDrawer] Building overlay layout');
     this._panel.classList.add('cd-panel--overlay');
+    this._panel.style.opacity = this._overlayOpacity;
     this._splitter.classList.add('cd-splitter--overlay', `cd-splitter--${this._side}`);
     document.body.appendChild(this._splitter);
     document.body.appendChild(this._panel);
@@ -304,6 +340,16 @@ class ConsoleDrawer {
       this.open();
     });
     document.body.appendChild(this._toggleBtn);
+  }
+
+  _setRawSize(sizePx) {
+    const isHorizontal = this._side === 'left' || this._side === 'right';
+    const dim = isHorizontal ? 'width' : 'height';
+    if (this._behave === 'push') {
+      this._panel.style.flexBasis = sizePx + 'px';
+    } else {
+      this._panel.style[dim] = sizePx + 'px';
+    }
   }
 
   _updatePanelSize(sizePx) {

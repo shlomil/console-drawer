@@ -64,6 +64,11 @@
   display: none !important;
 }
 
+.cd-panel--animating {
+  transition: flex-basis 0.2s ease, width 0.2s ease, height 0.2s ease;
+  overflow: hidden;
+}
+
 .cd-panel__header {
   display: flex;
   align-items: center;
