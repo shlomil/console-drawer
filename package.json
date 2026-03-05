@@ -1,0 +1,22 @@
+{
+  "name": "console-drawer",
+  "version": "1.0.0",
+  "description": "A vanilla JS resizable console drawer component",
+  "main": "dist/console-drawer.min.js",
+  "module": "src/console-drawer.js",
+  "files": [
+    "dist/",
+    "src/"
+  ],
+  "scripts": {
+    "build": "node build.js"
+  },
+  "keywords": [
+    "console",
+    "drawer",
+    "panel",
+    "devtools",
+    "resizable"
+  ],
+  "license": "MIT"
+}

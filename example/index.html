@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Console Drawer - Example</title>
+  <link rel="stylesheet" href="../src/console-drawer.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; font-family: system-ui, sans-serif; }
+
+    #app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toolbar {
+      background: #f5f5f5;
+      border-bottom: 1px solid #ddd;
+      padding: 12px 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      flex: 0 0 auto;
+    }
+
+    .toolbar label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .toolbar select, .toolbar button {
+      padding: 6px 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 13px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .toolbar button {
+      background: #2d2d2d;
+      color: #fff;
+      border-color: #2d2d2d;
+    }
+
+    .toolbar button:hover {
+      background: #444;
+    }
+
+    .main-content {
+      flex: 1 1 auto;
+      padding: 40px;
+      overflow: auto;
+    }
+
+    .main-content h1 {
+      margin-bottom: 16px;
+      color: #333;
+    }
+
+    .main-content p {
+      color: #666;
+      line-height: 1.6;
+      max-width: 600px;
+      margin-bottom: 12px;
+    }
+
+    .console-content {
+      font-family: monospace;
+      font-size: 13px;
+    }
+
+    .console-content .log-line {
+      padding: 2px 0;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .console-content .log-line .timestamp {
+      color: #888;
+      margin-right: 8px;
+    }
+
+    .console-content .log-line .message {
+      color: #d4d4d4;
+    }
+
+    .console-content .log-line.warn .message { color: #e5c07b; }
+    .console-content .log-line.error .message { color: #e06c75; }
+    .console-content .log-line.info .message { color: #61afef; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="toolbar">
+      <label>Side:</label>
+      <select id="side-select">
+        <option value="bottom" selected>Bottom</option>
+        <option value="top">Top</option>
+        <option value="left">Left</option>
+        <option value="right">Right</option>
+      </select>
+
+      <label>Behave:</label>
+      <select id="behave-select">
+        <option value="push" selected>Push</option>
+        <option value="overlay">Overlay</option>
+      </select>
+
+      <button id="btn-toggle">Toggle (F4)</button>
+      <button id="btn-log">Add Log Entry</button>
+      <button id="btn-recreate">Recreate Drawer</button>
+    </div>
+
+    <div class="main-content">
+      <h1>Console Drawer Demo</h1>
+      <p>
+        This is a demo of the Console Drawer component. Press <strong>F4</strong> or click
+        the <strong>Toggle</strong> button to open/close the drawer. You can also click the
+        tab button on the edge of the screen.
+      </p>
+      <p>
+        Try dragging the splitter bar to resize the drawer. Change the side and behavior
+        mode using the dropdowns above, then click "Recreate Drawer".
+      </p>
+      <p>
+        The drawer supports four sides (top, bottom, left, right) and two behavior modes
+        (push and overlay). In push mode, the main content area shrinks to make room for
+        the drawer. In overlay mode, the drawer floats on top of the content.
+      </p>
+    </div>
+  </div>
+
+  <div id="console-content" class="console-content" style="display:none;">
+    <div class="log-line info">
+      <span class="timestamp">00:00:00</span>
+      <span class="message">[INFO] Console Drawer initialized</span>
+    </div>
+    <div class="log-line">
+      <span class="timestamp">00:00:00</span>
+      <span class="message">Ready. Press F4 to toggle.</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import ConsoleDrawer from '../src/console-drawer.js';
+
+    const consoleEl = document.getElementById('console-content');
+    consoleEl.style.display = '';
+
+    let drawer = createDrawer();
+
+    function createDrawer() {
+      const side = document.getElementById('side-select').value;
+      const behave = document.getElementById('behave-select').value;
+
+      return new ConsoleDrawer({
+        container: document.getElementById('app'),
+        content: consoleEl,
+        side: side,
+        behave: behave,
+        hotkey: 'F4',
+        size: '300px',
+        minSize: 50,
+        maxSize: '80%',
+        showToggleButton: true,
+      });
+    }
+
+    // Toggle button
+    document.getElementById('btn-toggle').addEventListener('click', () => {
+      drawer.toggle();
+    });
+
+    // Add log entry
+    let logCount = 0;
+    document.getElementById('btn-log').addEventListener('click', () => {
+      logCount++;
+      const types = ['', 'info', 'warn', 'error'];
+      const type = types[logCount % types.length];
+      const messages = [
+        'User action recorded',
+        '[INFO] Data loaded successfully',
+        '[WARN] Deprecated API call detected',
+        '[ERROR] Connection timeout after 5000ms',
+      ];
+
+      const now = new Date();
+      const ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
+        .map(n => String(n).padStart(2, '0')).join(':');
+
+      const line = document.createElement('div');
+      line.className = 'log-line' + (type ? ' ' + type : '');
+      line.innerHTML = `<span class="timestamp">${ts}</span><span class="message">${messages[logCount % messages.length]}</span>`;
+      consoleEl.appendChild(line);
+
+      // Auto-scroll
+      const body = consoleEl.closest('.cd-panel__body');
+      if (body) body.scrollTop = body.scrollHeight;
+
+      // Open drawer if closed
+      if (!drawer._isOpen) drawer.open();
+    });
+
+    // Recreate drawer
+    document.getElementById('btn-recreate').addEventListener('click', () => {
+      drawer.destroy();
+      drawer = createDrawer();
+    });
+
+    // Log events
+    drawer.on('open', () => console.log('Event: drawer opened'));
+    drawer.on('close', () => console.log('Event: drawer closed'));
+    drawer.on('resize', (data) => console.log('Event: drawer resized', data));
+  </script>
+</body>
+</html>
