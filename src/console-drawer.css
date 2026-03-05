@@ -30,6 +30,7 @@
   z-index: 10000;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: none;
 }
 
 .cd-splitter:hover,
@@ -45,6 +46,39 @@
 .cd-wrapper--left > .cd-splitter,
 .cd-wrapper--right > .cd-splitter {
   cursor: col-resize;
+}
+
+/* Drag handle */
+.cd-splitter__handle {
+  position: absolute;
+  width: var(--cd-handle-size, 28px);
+  height: var(--cd-handle-size, 28px);
+  border-radius: 50%;
+  background: #555;
+  border: 2px solid #888;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  cursor: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cd-splitter__handle::before {
+  content: '⣿';
+  color: #ccc;
+  font-size: calc(var(--cd-handle-size, 28px) * 0.55);
+  line-height: 1;
+  display: inline-block;
+}
+
+.cd-wrapper--bottom > .cd-splitter > .cd-splitter__handle::before,
+.cd-wrapper--top > .cd-splitter > .cd-splitter__handle::before,
+.cd-splitter--overlay.cd-splitter--bottom > .cd-splitter__handle::before,
+.cd-splitter--overlay.cd-splitter--top > .cd-splitter__handle::before {
+  transform: rotate(90deg);
 }
 
 /* Drawer panel */

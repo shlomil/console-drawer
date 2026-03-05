@@ -34,6 +34,8 @@ class ConsoleDrawer {
     this._maxSize = options.maxSize || '80%';
     this._animation = options.animation !== false;
     this._overlayOpacity = options.overlayOpacity != null ? options.overlayOpacity : 0.9;
+    this._dragHandle = options.dragHandle || 'auto';
+    this._dragHandleSize = options.dragHandleSize || 12;
     this._currentSize = this._initialSize;
     this._isOpen = false;
     this._listeners = { open: [], close: [], resize: [] };
@@ -182,6 +184,13 @@ class ConsoleDrawer {
 
   // --- Private ---
 
+  _shouldShowDragHandle() {
+    if (this._dragHandle === 'show') return true;
+    if (this._dragHandle === 'hide') return false;
+    // auto: show on touch devices
+    return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  }
+
   _emit(event, data) {
     console.log('[ConsoleDrawer] Emitting event:', event, data);
     (this._listeners[event] || []).forEach(cb => cb(data));
@@ -270,6 +279,15 @@ class ConsoleDrawer {
     this._splitter = document.createElement('div');
     this._splitter.className = 'cd-splitter';
     this._splitter.style.display = 'none';
+
+    // Drag handle button
+    if (this._shouldShowDragHandle()) {
+      this._splitter.style.setProperty('--cd-handle-size', this._dragHandleSize + 'vmin');
+      this._dragHandleEl = document.createElement('div');
+      this._dragHandleEl.className = 'cd-splitter__handle';
+      this._splitter.appendChild(this._dragHandleEl);
+    }
+
     this._setupDrag();
 
     if (this._behave === 'push') {
@@ -404,38 +422,49 @@ class ConsoleDrawer {
   // --- Drag logic ---
 
   _setupDrag() {
-    const onMouseDown = (e) => {
+    const getPos = (e) => {
+      const isHorizontal = this._side === 'left' || this._side === 'right';
+      if (e.touches) {
+        return isHorizontal ? e.touches[0].clientX : e.touches[0].clientY;
+      }
+      return isHorizontal ? e.clientX : e.clientY;
+    };
+
+    const onDragStart = (e) => {
       e.preventDefault();
       console.log('[ConsoleDrawer] Drag start');
 
       const isHorizontal = this._side === 'left' || this._side === 'right';
 
       this._dragState = {
-        startPos: isHorizontal ? e.clientX : e.clientY,
+        startPos: getPos(e),
         startSize: this._currentSize,
       };
 
       this._splitter.classList.add('cd-splitter--active');
 
-      // Add overlay to prevent iframe interference
-      this._dragOverlay = document.createElement('div');
-      this._dragOverlay.className = 'cd-drag-overlay';
-      this._dragOverlay.style.cursor = isHorizontal ? 'col-resize' : 'row-resize';
-      document.body.appendChild(this._dragOverlay);
+      // Add overlay to prevent iframe interference (mouse only)
+      if (!e.touches) {
+        this._dragOverlay = document.createElement('div');
+        this._dragOverlay.className = 'cd-drag-overlay';
+        this._dragOverlay.style.cursor = isHorizontal ? 'col-resize' : 'row-resize';
+        document.body.appendChild(this._dragOverlay);
+      }
 
-      document.addEventListener('mousemove', onMouseMove);
-      document.addEventListener('mouseup', onMouseUp);
+      document.addEventListener('mousemove', onDragMove);
+      document.addEventListener('mouseup', onDragEnd);
+      document.addEventListener('touchmove', onDragMove, { passive: false });
+      document.addEventListener('touchend', onDragEnd);
     };
 
-    const onMouseMove = (e) => {
+    const onDragMove = (e) => {
       if (!this._dragState) return;
+      if (e.cancelable) e.preventDefault();
 
-      const isHorizontal = this._side === 'left' || this._side === 'right';
-      const currentPos = isHorizontal ? e.clientX : e.clientY;
+      const currentPos = getPos(e);
       const delta = currentPos - this._dragState.startPos;
 
       let newSize;
-      // For bottom/right, dragging toward the edge means decreasing position = increasing size
       if (this._side === 'bottom' || this._side === 'right') {
         newSize = this._dragState.startSize - delta;
       } else {
@@ -446,7 +475,7 @@ class ConsoleDrawer {
       this._emit('resize', { size: this._currentSize });
     };
 
-    const onMouseUp = () => {
+    const onDragEnd = () => {
       console.log('[ConsoleDrawer] Drag end, final size:', this._currentSize);
       this._dragState = null;
       this._splitter.classList.remove('cd-splitter--active');
@@ -456,11 +485,14 @@ class ConsoleDrawer {
         this._dragOverlay = null;
       }
 
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
+      document.removeEventListener('mousemove', onDragMove);
+      document.removeEventListener('mouseup', onDragEnd);
+      document.removeEventListener('touchmove', onDragMove);
+      document.removeEventListener('touchend', onDragEnd);
     };
 
-    this._splitter.addEventListener('mousedown', onMouseDown);
+    this._splitter.addEventListener('mousedown', onDragStart);
+    this._splitter.addEventListener('touchstart', onDragStart, { passive: false });
   }
 
   // --- Hotkey ---

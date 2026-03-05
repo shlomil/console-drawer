@@ -12,10 +12,14 @@ const drawer = new ConsoleDrawer({
   side: 'bottom',           // 'top' | 'bottom' | 'left' | 'right'
   hotkey: 'F4',             // key identifier
   showToggleButton: true,   // show open/close buttons
+  toggleLabel: '#█',        // label text for the toggle tab
   behave: 'push',           // 'push' | 'overlay'
   size: '300px',            // initial size
   minSize: 50,              // min size in px
   maxSize: '80%',           // max size (px or %)
+  animation: true,          // animate open/close transitions
+  overlayOpacity: 0.9,      // panel opacity in overlay mode (0-1)
+  dragHandle: 'auto',       // 'auto' | 'show' | 'hide' - round drag button on splitter
 });
 
 // Methods
@@ -50,8 +54,9 @@ The drawer is position:fixed, overlaying on top of content. Splitter bar is stil
 
 ## Toggle Button
 - When closed: half-circle tab button on the edge of the screen (position depends on `side`)
-- When open: X button in the drawer header area
+- When open: floating X close button in the top-right corner of the panel (no header bar)
 - Controlled by `showToggleButton: true` (default)
+- Tab label configurable via `toggleLabel` (default: `'#█'`)
 
 ## Hotkey
 - Default: F4
@@ -63,6 +68,19 @@ The drawer is position:fixed, overlaying on top of content. Splitter bar is stil
 - Updates flex-basis (push) or width/height (overlay) of drawer panel
 - Respects minSize and maxSize constraints
 - Cursor changes to col-resize or row-resize during drag
+- Optional round drag handle button centered on splitter for touch devices
+  - `dragHandle: 'auto'` (default) - shows on touch screens, hidden on desktop
+  - `dragHandle: 'show'` - always visible
+  - `dragHandle: 'hide'` - never visible
+
+## Animation
+- Open/close transitions animated via CSS transitions (0.2s ease) on flex-basis/width/height
+- Splitter hidden during animation, appears only after open animation completes
+- Controlled by `animation: true` (default), set to `false` to disable
+
+## Overlay Opacity
+- In overlay mode, the panel opacity is configurable via `overlayOpacity` (default: `0.9`)
+- Only applies when `behave: 'overlay'`
 
 ## Events
 - `open` - fired when drawer opens
