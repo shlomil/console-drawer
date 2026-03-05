@@ -69,27 +69,12 @@
   overflow: hidden;
 }
 
-.cd-panel__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 8px;
-  background: #2d2d2d;
-  border-bottom: 1px solid #3e3e3e;
-  min-height: 28px;
-  flex: 0 0 auto;
-}
-
-.cd-panel__title {
-  font-weight: bold;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #aaa;
-}
-
 .cd-panel__close {
-  background: none;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  background: rgba(45, 45, 45, 0.8);
   border: none;
   color: #aaa;
   cursor: pointer;

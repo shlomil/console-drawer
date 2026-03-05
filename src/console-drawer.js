@@ -240,14 +240,7 @@ class ConsoleDrawer {
     this._panel = document.createElement('div');
     this._panel.className = `cd-panel cd-panel--${this._side} cd-panel--hidden`;
 
-    // Panel header
-    const header = document.createElement('div');
-    header.className = 'cd-panel__header';
-
-    const title = document.createElement('span');
-    title.className = 'cd-panel__title';
-    title.textContent = 'Console';
-
+    // Floating close button
     const closeBtn = document.createElement('button');
     closeBtn.className = 'cd-panel__close';
     closeBtn.innerHTML = '&times;';
@@ -256,10 +249,7 @@ class ConsoleDrawer {
       console.log('[ConsoleDrawer] Close button clicked');
       this.close();
     });
-
-    header.appendChild(title);
-    header.appendChild(closeBtn);
-    this._panel.appendChild(header);
+    this._panel.appendChild(closeBtn);
 
     // Panel body
     const body = document.createElement('div');
