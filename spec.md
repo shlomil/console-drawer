@@ -12,7 +12,7 @@ const drawer = new ConsoleDrawer({
   side: 'bottom',           // 'top' | 'bottom' | 'left' | 'right'
   hotkey: 'F4',             // key identifier
   showToggleButton: true,   // show open/close buttons
-  toggleLabel: '#█',        // label text for the toggle tab
+  toggleLabel: '❯',         // label text for the toggle tab
   behave: 'push',           // 'push' | 'overlay'
   size: '300px',            // initial size
   minSize: 50,              // min size in px
@@ -20,6 +20,7 @@ const drawer = new ConsoleDrawer({
   animation: true,          // animate open/close transitions
   overlayOpacity: 0.9,      // panel opacity in overlay mode (0-1)
   dragHandle: 'auto',       // 'auto' | 'show' | 'hide' - round drag button on splitter
+  dragHandleSize: 12,       // drag handle size in vmin units
 });
 
 // Methods
@@ -53,10 +54,12 @@ The drawer appears after the splitter in DOM order for bottom/right, before for 
 The drawer is position:fixed, overlaying on top of content. Splitter bar is still draggable to resize.
 
 ## Toggle Button
-- When closed: half-circle tab button on the edge of the screen (position depends on `side`)
+- When closed: round button on the edge of the screen, half hidden off-screen (position depends on `side`)
 - When open: floating X close button in the top-right corner of the panel (no header bar)
 - Controlled by `showToggleButton: true` (default)
-- Tab label configurable via `toggleLabel` (default: `'#█'`)
+- Tab label configurable via `toggleLabel` (default: `'❯'`)
+- Responsive sizing: 32px on desktop, 12vmin on touch devices (`pointer: coarse`)
+- Close button: compact on desktop, 10vmin round on touch devices
 
 ## Hotkey
 - Default: F4
@@ -64,14 +67,19 @@ The drawer is position:fixed, overlaying on top of content. Splitter bar is stil
 - Supports combos like 'Ctrl+`', 'Ctrl+Shift+D'
 
 ## Splitter Drag
-- mousedown/mousemove/mouseup on splitter bar
+- Mouse support: mousedown/mousemove/mouseup on splitter bar
+- Touch support: touchstart/touchmove/touchend for mobile dragging
 - Updates flex-basis (push) or width/height (overlay) of drawer panel
 - Respects minSize and maxSize constraints
 - Cursor changes to col-resize or row-resize during drag
-- Optional round drag handle button centered on splitter for touch devices
+- `touch-action: none` on splitter to prevent browser gesture interference
+- Optional round drag handle button (⣿) centered on splitter for touch devices
   - `dragHandle: 'auto'` (default) - shows on touch screens, hidden on desktop
   - `dragHandle: 'show'` - always visible
   - `dragHandle: 'hide'` - never visible
+  - `dragHandleSize: 12` (default) - size in vmin units
+  - ⣿ icon rotated 90deg for top/bottom sides
+  - Slightly transparent (92% opacity)
 
 ## Animation
 - Open/close transitions animated via CSS transitions (0.2s ease) on flex-basis/width/height

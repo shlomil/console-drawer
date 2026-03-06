@@ -54,7 +54,7 @@
   width: var(--cd-handle-size, 28px);
   height: var(--cd-handle-size, 28px);
   border-radius: 50%;
-  background: #555;
+  background: rgba(85, 85, 85, 0.92);
   border: 2px solid #888;
   top: 50%;
   left: 50%;
@@ -109,7 +109,7 @@
   right: 4px;
   z-index: 1;
   background: rgba(45, 45, 45, 0.8);
-  border: none;
+  border: 2px solid #888;
   color: #aaa;
   cursor: pointer;
   font-size: 18px;
@@ -121,6 +121,19 @@
 .cd-panel__close:hover {
   background: #444;
   color: #fff;
+}
+
+@media (pointer: coarse) {
+  .cd-panel__close {
+    width: 10vmin;
+    height: 10vmin;
+    font-size: calc(10vmin * 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    padding: 0;
+  }
 }
 
 .cd-panel__body {

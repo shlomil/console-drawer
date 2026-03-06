@@ -27,7 +27,7 @@ class ConsoleDrawer {
     this._side = options.side || 'bottom';
     this._hotkey = options.hotkey || 'F4';
     this._showToggleButton = options.showToggleButton !== false;
-    this._toggleLabel = options.toggleLabel || '#';
+    this._toggleLabel = options.toggleLabel || '❯';
     this._behave = options.behave || 'push';
     this._initialSize = this._parseSize(options.size || '300px');
     this._minSize = typeof options.minSize === 'number' ? options.minSize : 50;
