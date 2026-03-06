@@ -25,7 +25,7 @@
 /* Splitter */
 .cd-splitter {
   flex: 0 0 6px;
-  background: #e0e0e0;
+  background: var(--cd-splitter-color, #e0e0e0);
   position: relative;
   z-index: 10000;
   user-select: none;
@@ -54,8 +54,9 @@
   width: var(--cd-handle-size, 28px);
   height: var(--cd-handle-size, 28px);
   border-radius: 50%;
-  background: rgba(85, 85, 85, 0.92);
-  border: 2px solid #888;
+  background: var(--cd-btn-bg, rgba(85, 85, 85, 0.9));
+  border: 2px solid var(--cd-btn-border, #888);
+  opacity: var(--cd-btn-opacity, 1);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -68,7 +69,7 @@
 
 .cd-splitter__handle::before {
   content: '⣿';
-  color: #ccc;
+  color: var(--cd-btn-color, #ccc);
   font-size: calc(var(--cd-handle-size, 28px) * 0.55);
   line-height: 1;
   display: inline-block;
@@ -108,9 +109,10 @@
   top: 4px;
   right: 4px;
   z-index: 1;
-  background: rgba(45, 45, 45, 0.8);
-  border: 2px solid #888;
-  color: #aaa;
+  background: var(--cd-close-bg, rgba(45, 45, 45, 0.8));
+  border: 2px solid var(--cd-close-border, #888);
+  color: var(--cd-close-color, #aaa);
+  opacity: var(--cd-close-opacity, 1);
   cursor: pointer;
   font-size: 18px;
   line-height: 1;
@@ -205,9 +207,10 @@
   z-index: 10001;
   width: var(--cd-toggle-size);
   height: var(--cd-toggle-size);
-  background: #555;
-  color: #ccc;
-  border: 2px solid #888;
+  background: var(--cd-btn-bg, rgba(85, 85, 85, 0.9));
+  color: var(--cd-btn-color, #ccc);
+  border: 2px solid var(--cd-btn-border, #888);
+  opacity: var(--cd-btn-opacity, 1);
   border-radius: 50%;
   cursor: pointer;
   font-family: monospace;

@@ -36,6 +36,20 @@ class ConsoleDrawer {
     this._overlayOpacity = options.overlayOpacity != null ? options.overlayOpacity : 0.9;
     this._dragHandle = options.dragHandle || 'auto';
     this._dragHandleSize = options.dragHandleSize || 12;
+
+    // Style configurables
+    this._styles = {
+      splitterColor: options.splitterColor || '#e0e0e0',
+      buttonBg: options.buttonBg || 'rgba(85, 85, 85, 0.9)',
+      buttonBorder: options.buttonBorder || '#888',
+      buttonColor: options.buttonColor || '#ccc',
+      buttonOpacity: options.buttonOpacity != null ? options.buttonOpacity : 1,
+      closeBg: options.closeBg || 'rgba(45, 45, 45, 0.8)',
+      closeBorder: options.closeBorder || '#888',
+      closeColor: options.closeColor || '#aaa',
+      closeOpacity: options.closeOpacity != null ? options.closeOpacity : 1,
+    };
+
     this._currentSize = this._initialSize;
     this._isOpen = false;
     this._listeners = { open: [], close: [], resize: [] };
@@ -258,6 +272,13 @@ class ConsoleDrawer {
     this._panel = document.createElement('div');
     this._panel.className = `cd-panel cd-panel--${this._side} cd-panel--hidden`;
 
+    // Apply style configurables as CSS custom properties
+    const s = this._styles;
+    this._panel.style.setProperty('--cd-close-bg', s.closeBg);
+    this._panel.style.setProperty('--cd-close-border', s.closeBorder);
+    this._panel.style.setProperty('--cd-close-color', s.closeColor);
+    this._panel.style.setProperty('--cd-close-opacity', s.closeOpacity);
+
     // Floating close button
     const closeBtn = document.createElement('button');
     closeBtn.className = 'cd-panel__close';
@@ -287,6 +308,11 @@ class ConsoleDrawer {
     this._splitter = document.createElement('div');
     this._splitter.className = 'cd-splitter';
     this._splitter.style.display = 'none';
+    this._splitter.style.setProperty('--cd-splitter-color', s.splitterColor);
+    this._splitter.style.setProperty('--cd-btn-bg', s.buttonBg);
+    this._splitter.style.setProperty('--cd-btn-border', s.buttonBorder);
+    this._splitter.style.setProperty('--cd-btn-color', s.buttonColor);
+    this._splitter.style.setProperty('--cd-btn-opacity', s.buttonOpacity);
 
     // Drag handle button
     if (this._shouldShowDragHandle()) {
@@ -352,6 +378,11 @@ class ConsoleDrawer {
     this._toggleBtn = document.createElement('button');
     this._toggleBtn.className = `cd-toggle cd-toggle--${this._side}`;
     this._toggleBtn.textContent = this._toggleLabel;
+    const s = this._styles;
+    this._toggleBtn.style.setProperty('--cd-btn-bg', s.buttonBg);
+    this._toggleBtn.style.setProperty('--cd-btn-border', s.buttonBorder);
+    this._toggleBtn.style.setProperty('--cd-btn-color', s.buttonColor);
+    this._toggleBtn.style.setProperty('--cd-btn-opacity', s.buttonOpacity);
     this._toggleBtn.addEventListener('click', () => {
       console.log('[ConsoleDrawer] Toggle button clicked');
       this.open();
