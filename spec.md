@@ -13,7 +13,7 @@ const drawer = new ConsoleDrawer({
   hotkey: 'F4',             // key identifier
   showToggleButton: true,   // show open/close buttons
   toggleLabel: '❯',         // label text for the toggle tab
-  behave: 'push',           // 'push' | 'overlay'
+  behave: 'auto',           // 'auto' | 'push' | 'overlay'
   size: '300px',            // initial size
   minSize: 50,              // min size in px
   maxSize: '80%',           // max size (px or %)
@@ -52,6 +52,9 @@ The drawer appears after the splitter in DOM order for bottom/right, before for 
 
 ### Overlay Mode
 The drawer is position:fixed, overlaying on top of content. Splitter bar is still draggable to resize.
+
+### Auto Mode (default)
+Resolves to `push` on desktop (fine pointer) and `overlay` on touch devices.
 
 ## Toggle Button
 - When closed: round button on the edge of the screen, half hidden off-screen (position depends on `side`)

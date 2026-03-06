@@ -28,7 +28,7 @@ class ConsoleDrawer {
     this._hotkey = options.hotkey || 'F4';
     this._showToggleButton = options.showToggleButton !== false;
     this._toggleLabel = options.toggleLabel || '❯';
-    this._behave = options.behave || 'push';
+    this._behave = this._resolveBehave(options.behave || 'auto');
     this._initialSize = this._parseSize(options.size || '300px');
     this._minSize = typeof options.minSize === 'number' ? options.minSize : 50;
     this._maxSize = options.maxSize || '80%';
@@ -183,6 +183,14 @@ class ConsoleDrawer {
   }
 
   // --- Private ---
+
+  _resolveBehave(behave) {
+    if (behave === 'push' || behave === 'overlay') return behave;
+    // auto: overlay on touch, push on desktop
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    console.log('[ConsoleDrawer] behave auto resolved to:', isTouch ? 'overlay' : 'push');
+    return isTouch ? 'overlay' : 'push';
+  }
 
   _shouldShowDragHandle() {
     if (this._dragHandle === 'show') return true;
