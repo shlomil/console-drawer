@@ -18,7 +18,7 @@ import ConsoleDrawer from './src/console-drawer.js';
 <script src="dist/console-drawer.min.js"></script>
 ```
 
-The UMD build includes CSS automatically. When using the ES module, either link the CSS file or let the component auto-load it:
+The UMD build includes CSS automatically (inlined in the JS bundle). When using the ES module, link the CSS file yourself:
 
 ```html
 <link rel="stylesheet" href="src/console-drawer.css">
