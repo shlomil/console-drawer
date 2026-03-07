@@ -22,32 +22,35 @@ class ConsoleDrawer {
   constructor(options = {}) {
     console.log('[ConsoleDrawer] Constructor called with options:', options);
 
+    // Merge with defaults
+    const o = { ...ConsoleDrawer.defaults, ...options };
+
     // Parse options
-    this._container = options.container || document.body;
-    this._side = options.side || 'bottom';
-    this._hotkey = options.hotkey || 'F4';
-    this._showToggleButton = options.showToggleButton !== false;
-    this._toggleLabel = options.toggleLabel || '❯';
-    this._behave = this._resolveBehave(options.behave || 'auto');
-    this._initialSize = this._parseSize(options.size || '300px');
-    this._minSize = typeof options.minSize === 'number' ? options.minSize : 50;
-    this._maxSize = options.maxSize || '80%';
-    this._animation = options.animation !== false;
-    this._overlayOpacity = options.overlayOpacity != null ? options.overlayOpacity : 0.9;
-    this._dragHandle = options.dragHandle || 'auto';
-    this._dragHandleSize = options.dragHandleSize || 12;
+    this._container = o.container || document.body;
+    this._side = o.side;
+    this._hotkey = o.hotkey;
+    this._showToggleButton = o.showToggleButton;
+    this._toggleLabel = o.toggleLabel;
+    this._behave = this._resolveBehave(o.behave);
+    this._initialSize = this._parseSize(o.size);
+    this._minSize = o.minSize;
+    this._maxSize = o.maxSize;
+    this._animation = o.animation;
+    this._overlayOpacity = o.overlayOpacity;
+    this._dragHandle = o.dragHandle;
+    this._dragHandleSize = o.dragHandleSize;
 
     // Style configurables
     this._styles = {
-      splitterColor: options.splitterColor || '#e0e0e0',
-      buttonBg: options.buttonBg || 'rgba(85, 85, 85, 0.9)',
-      buttonBorder: options.buttonBorder || '#888',
-      buttonColor: options.buttonColor || '#ccc',
-      buttonOpacity: options.buttonOpacity != null ? options.buttonOpacity : 1,
-      closeBg: options.closeBg || 'rgba(45, 45, 45, 0.8)',
-      closeBorder: options.closeBorder || '#888',
-      closeColor: options.closeColor || '#aaa',
-      closeOpacity: options.closeOpacity != null ? options.closeOpacity : 1,
+      splitterColor: o.splitterColor,
+      buttonBg: o.buttonBg,
+      buttonBorder: o.buttonBorder,
+      buttonColor: o.buttonColor,
+      buttonOpacity: o.buttonOpacity,
+      closeBg: o.closeBg,
+      closeBorder: o.closeBorder,
+      closeColor: o.closeColor,
+      closeOpacity: o.closeOpacity,
     };
 
     this._currentSize = this._initialSize;
@@ -566,6 +569,32 @@ class ConsoleDrawer {
 
     // Match key
     return e.key.toLowerCase() === key || e.code.toLowerCase() === key;
+  }
+
+  static get defaults() {
+    return {
+      side: 'bottom',
+      hotkey: 'F4',
+      showToggleButton: true,
+      toggleLabel: '❯',
+      behave: 'auto',
+      size: '300px',
+      minSize: 50,
+      maxSize: '80%',
+      animation: true,
+      overlayOpacity: 0.9,
+      dragHandle: 'auto',
+      dragHandleSize: 12,
+      splitterColor: '#e0e0e0',
+      buttonBg: 'rgba(85, 85, 85, 0.9)',
+      buttonBorder: '#888',
+      buttonColor: '#ccc',
+      buttonOpacity: 1,
+      closeBg: 'rgba(45, 45, 45, 0.8)',
+      closeBorder: '#888',
+      closeColor: '#aaa',
+      closeOpacity: 1,
+    };
   }
 }
 

@@ -43,6 +43,29 @@ const drawer = new ConsoleDrawer({
 drawer.open();
 ```
 
+### Using Defaults
+
+Get a copy of all defaults and override only what you need:
+
+```js
+const opts = ConsoleDrawer.defaults;
+opts.side = 'right';
+opts.size = '400px';
+opts.content = document.getElementById('my-console');
+
+const drawer = new ConsoleDrawer(opts);
+```
+
+Or with spread:
+
+```js
+const drawer = new ConsoleDrawer({
+  ...ConsoleDrawer.defaults,
+  side: 'left',
+  content: myElement,
+});
+```
+
 ## Configuration
 
 ### Layout Options
