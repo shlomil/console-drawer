@@ -21,6 +21,7 @@ const drawer = new ConsoleDrawer({
   overlayOpacity: 0.9,      // panel opacity in overlay mode (0-1)
   dragHandle: 'auto',       // 'auto' | 'show' | 'hide' - round drag button on splitter
   dragHandleSize: 12,       // drag handle size in vmin units
+  autoSetup: true,          // auto-apply required CSS on html/body/container
 });
 
 // Methods

@@ -79,6 +79,7 @@ const drawer = new ConsoleDrawer({
 | `size` | `string\|number` | `'300px'` | Initial drawer size |
 | `minSize` | `number` | `50` | Minimum size in pixels |
 | `maxSize` | `string\|number` | `'80%'` | Maximum size in pixels or percentage |
+| `autoSetup` | `boolean` | `true` | Automatically set required CSS on html, body, and container (see below) |
 
 ### Interaction Options
 
@@ -133,6 +134,32 @@ drawer.on('resize', ({ size }) => { /* drawer resized, size in px */ });
 // Remove a listener
 drawer.off('resize', myCallback);
 ```
+
+## Layout Requirements
+
+The drawer needs its container (and ancestor elements) to have a defined height so the flex layout can work properly. When `autoSetup: true` (the default), the component automatically applies these styles:
+
+- `html` - `height: 100%; margin: 0`
+- `body` - `height: 100%; margin: 0`
+- `container` - `height: 100%; overflow: hidden` (height only if container is not body)
+
+These styles are reverted when you call `drawer.destroy()`.
+
+If you set `autoSetup: false`, you must ensure these styles yourself:
+
+```css
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+#my-container {
+  height: 100%;
+  overflow: hidden;
+}
+```
+
+Without these, the drawer may collapse to zero height or fail to push content correctly.
 
 ## Responsive Behavior
 

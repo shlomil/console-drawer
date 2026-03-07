@@ -39,6 +39,7 @@ class ConsoleDrawer {
     this._overlayOpacity = o.overlayOpacity;
     this._dragHandle = o.dragHandle;
     this._dragHandleSize = o.dragHandleSize;
+    this._autoSetup = o.autoSetup;
 
     // Style configurables
     this._styles = {
@@ -72,6 +73,11 @@ class ConsoleDrawer {
 
     // Inject CSS if using inline styles
     this._tryInjectCSS();
+
+    // Auto-setup container and ancestors
+    if (this._autoSetup) {
+      this._applyAutoSetup();
+    }
 
     // Parse content
     this._contentSource = options.content || null;
@@ -185,6 +191,8 @@ class ConsoleDrawer {
       if (this._panel.parentNode) this._panel.parentNode.removeChild(this._panel);
       if (this._splitter.parentNode) this._splitter.parentNode.removeChild(this._splitter);
     }
+
+    this._revertAutoSetup();
   }
 
   on(event, callback) {
@@ -200,6 +208,43 @@ class ConsoleDrawer {
   }
 
   // --- Private ---
+
+  _applyAutoSetup() {
+    console.log('[ConsoleDrawer] Applying auto-setup styles');
+    this._autoSetupRestores = [];
+
+    // Ensure html and body have height: 100% and no margin
+    const html = document.documentElement;
+    const body = document.body;
+
+    const applyIfNeeded = (el, prop, value) => {
+      const prev = el.style[prop];
+      if (el.style[prop] !== value) {
+        el.style[prop] = value;
+        this._autoSetupRestores.push({ el, prop, prev });
+      }
+    };
+
+    applyIfNeeded(html, 'height', '100%');
+    applyIfNeeded(html, 'margin', '0');
+    applyIfNeeded(body, 'height', '100%');
+    applyIfNeeded(body, 'margin', '0');
+
+    // Ensure the container has height 100% and overflow hidden
+    if (this._container !== body) {
+      applyIfNeeded(this._container, 'height', '100%');
+    }
+    applyIfNeeded(this._container, 'overflow', 'hidden');
+  }
+
+  _revertAutoSetup() {
+    if (!this._autoSetupRestores) return;
+    console.log('[ConsoleDrawer] Reverting auto-setup styles');
+    for (const { el, prop, prev } of this._autoSetupRestores) {
+      el.style[prop] = prev;
+    }
+    this._autoSetupRestores = null;
+  }
 
   _resolveBehave(behave) {
     if (behave === 'push' || behave === 'overlay') return behave;
@@ -585,6 +630,7 @@ class ConsoleDrawer {
       overlayOpacity: 0.9,
       dragHandle: 'auto',
       dragHandleSize: 12,
+      autoSetup: true,
       splitterColor: '#e0e0e0',
       buttonBg: 'rgba(85, 85, 85, 0.9)',
       buttonBorder: '#888',
